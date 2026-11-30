@@ -34,3 +34,18 @@ export async function getAnalytics(){
   }));
   return {organization,generatedAt:new Date().toISOString(),projects,workItems:projects.flatMap((x:any)=>x.workItems)};
 }
+import { wiqlDateClause } from "@/lib/period";
+
+const { searchParams } = new URL(request.url);
+const field = searchParams.get("dateField");
+const from = searchParams.get("from");
+const to = searchParams.get("to");
+
+const range = from && to ? { from, to } : null;
+
+const wiql = `
+  SELECT [System.Id] FROM WorkItems
+  WHERE [System.TeamProject] = '${project}'
+  ${wiqlDateClause(field, range)}
+  ORDER BY [System.ChangedDate] DESC
+`;
