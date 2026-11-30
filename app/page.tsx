@@ -6,6 +6,29 @@ type Project={id:string;name:string;group:string;total:number;completed:number;a
 type Payload={organization:string;generatedAt:string;projects:Project[]};
 const colors={completed:"#0f9f86",active:"#2563eb",planned:"#f59e0b",cancelled:"#94a3b8",blocked:"#dc2626"};
 export default function Home(){
+ import PeriodFilter, { PeriodState } from "./components/PeriodFilter";
+import { resolvePeriod } from "@/lib/period";
+
+const [period, setPeriod] = useState<PeriodState>({
+  dateField: "System.ChangedDate",
+  preset: "all",
+  month: new Date().toISOString().slice(0, 7),
+  from: "",
+  to: "",
+});
+
+// where you currently build the fetch URL:
+const range = resolvePeriod(period.preset, period);
+const qs = new URLSearchParams();
+if (range) {
+  qs.set("dateField", period.dateField);
+  qs.set("from", range.from);
+  qs.set("to", range.to);
+}
+const res = await fetch(`/api/your-endpoint?${qs.toString()}`);
+
+// re-fetch whenever period changes:
+useEffect(() => { load(); }, [period]);
  const [data,setData]=useState<Payload|null>(null),[error,setError]=useState(""),[loading,setLoading]=useState(true),[query,setQuery]=useState(""),[group,setGroup]=useState("All groups"),[owner,setOwner]=useState("All owners"),[tag,setTag]=useState("All tags");
  async function load(){setLoading(true);setError("");try{const r=await fetch("/api/analytics",{cache:"no-store"});const j=await r.json();if(!r.ok)throw new Error(j.error||"Load failed");setData(j)}catch(e){setError(e instanceof Error?e.message:"Load failed")}finally{setLoading(false)}}
  useEffect(()=>{load()},[]);
