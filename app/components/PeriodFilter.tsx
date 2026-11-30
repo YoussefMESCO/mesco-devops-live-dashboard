@@ -1,5 +1,6 @@
 "use client";
-import { PeriodPreset, DateField } from "@/lib/period";
+
+import type { DateField, PeriodPreset } from "@/lib/period";
 
 export interface PeriodState {
   dateField: DateField;
@@ -9,27 +10,21 @@ export interface PeriodState {
   to: string;
 }
 
-export default function PeriodFilter({
-  value,
-  onChange,
-}: {
+export default function PeriodFilter({ value, onChange }: {
   value: PeriodState;
-  onChange: (v: PeriodState) => void;
+  onChange: (value: PeriodState) => void;
 }) {
   const set = (patch: Partial<PeriodState>) => onChange({ ...value, ...patch });
-  const cls = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
+  const cls = "rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm";
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <select className={cls} value={value.dateField}
-        onChange={(e) => set({ dateField: e.target.value as DateField })}>
+      <select className={cls} value={value.dateField} onChange={(e) => set({ dateField: e.target.value as DateField })}>
         <option value="System.CreatedDate">Created date</option>
         <option value="System.ChangedDate">Updated date</option>
         <option value="Microsoft.VSTS.Common.ClosedDate">Closed date</option>
       </select>
-
-      <select className={cls} value={value.preset}
-        onChange={(e) => set({ preset: e.target.value as PeriodPreset })}>
+      <select className={cls} value={value.preset} onChange={(e) => set({ preset: e.target.value as PeriodPreset })}>
         <option value="all">All time</option>
         <option value="today">Today</option>
         <option value="thisWeek">This week</option>
@@ -38,24 +33,16 @@ export default function PeriodFilter({
         <option value="thisQuarter">This quarter</option>
         <option value="lastQuarter">Last quarter</option>
         <option value="thisYear">This year</option>
-        <option value="month">Monthly report…</option>
-        <option value="custom">Custom range…</option>
+        <option value="month">Monthly report</option>
+        <option value="custom">Custom range</option>
       </select>
-
-      {value.preset === "month" && (
-        <input type="month" className={cls} value={value.month}
-          onChange={(e) => set({ month: e.target.value })} />
-      )}
-
-      {value.preset === "custom" && (
-        <>
-          <input type="date" className={cls} value={value.from}
-            onChange={(e) => set({ from: e.target.value })} />
-          <span className="text-sm text-slate-500">to</span>
-          <input type="date" className={cls} value={value.to}
-            onChange={(e) => set({ to: e.target.value })} />
-        </>
-      )}
+      {value.preset === "month" && <input type="month" className={cls} value={value.month} onChange={(e) => set({ month: e.target.value })} />}
+      {value.preset === "custom" && <>
+        <input type="date" className={cls} value={value.from} onChange={(e) => set({ from: e.target.value })} />
+        <span className="text-sm text-slate-500">to</span>
+        <input type="date" className={cls} value={value.to} onChange={(e) => set({ to: e.target.value })} />
+      </>}
+      <button type="button" className="rounded-xl border px-3 py-2.5 text-sm hover:bg-slate-100" onClick={() => onChange({ dateField: "System.ChangedDate", preset: "all", month: new Date().toISOString().slice(0,7), from: "", to: "" })}>Clear period</button>
     </div>
   );
 }
